@@ -1,7 +1,7 @@
 import { fireLeadNotification } from './notifyLead';
 
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { Paginated, PreferredTime, StaffViewingRequest, ViewingRequestStatus } from '@/types';
 
 export interface ViewingRequestListFilters {
@@ -61,6 +61,7 @@ const SELECT = '*, properties(title, reference_code)';
 
 export const viewingRequestRepository = {
   async create(input: CreateViewingRequestInput): Promise<void> {
+    const supabase = await getSupabase();
     const row = {
       property_id: input.propertyId,
       name: input.name,
@@ -77,6 +78,7 @@ export const viewingRequestRepository = {
 
   // ─── staff (Phase 6) ───────────────────────────────────────────────────
   async list(filters: ViewingRequestListFilters): Promise<Paginated<StaffViewingRequest>> {
+    const supabase = await getSupabase();
     const page = filters.page ?? 1;
     const pageSize = filters.pageSize ?? 25;
     const from = (page - 1) * pageSize;
@@ -100,6 +102,7 @@ export const viewingRequestRepository = {
   },
 
   async getById(id: string): Promise<StaffViewingRequest | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('viewing_requests')
       .select(SELECT)
@@ -110,11 +113,13 @@ export const viewingRequestRepository = {
   },
 
   async updateStatus(id: string, status: ViewingRequestStatus): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('viewing_requests').update({ status }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
 
   async assign(id: string, staffId: string | null): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase
       .from('viewing_requests')
       .update({ assigned_to: staffId })
@@ -123,6 +128,7 @@ export const viewingRequestRepository = {
   },
 
   async updateNotes(id: string, notes: string): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase
       .from('viewing_requests')
       .update({ internal_notes: notes || null })

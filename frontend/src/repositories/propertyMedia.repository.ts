@@ -1,6 +1,6 @@
 import { AppError, normalizeSupabaseError } from '@/lib/errors';
 import { propertyImageUrl } from '@/lib/media';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { PropertyMedia } from '@/types';
 
 /**
@@ -45,6 +45,7 @@ export const propertyMediaRepository = {
   },
 
   async list(propertyId: string): Promise<PropertyMedia[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('property_media')
       .select('*')
@@ -55,6 +56,7 @@ export const propertyMediaRepository = {
   },
 
   async upload(propertyId: string, file: File, altText: string): Promise<PropertyMedia> {
+    const supabase = await getSupabase();
     if (!ALLOWED_MIME.includes(file.type)) {
       throw new AppError('VALIDATION_ERROR', 'Use a JPEG, PNG, WebP or AVIF image.');
     }
@@ -90,6 +92,7 @@ export const propertyMediaRepository = {
   },
 
   async update(id: string, patch: { altText?: string; isCover?: boolean }): Promise<void> {
+    const supabase = await getSupabase();
     if (patch.isCover === true) {
       const { data: current, error: readError } = await supabase
         .from('property_media')
@@ -112,6 +115,7 @@ export const propertyMediaRepository = {
   },
 
   async remove(id: string): Promise<void> {
+    const supabase = await getSupabase();
     const { data, error: readError } = await supabase
       .from('property_media')
       .select('property_id, storage_path, is_cover')
@@ -132,6 +136,7 @@ export const propertyMediaRepository = {
   },
 
   async reorder(propertyId: string, orderedIds: string[]): Promise<void> {
+    const supabase = await getSupabase();
     for (let i = 0; i < orderedIds.length; i += 1) {
       const id = orderedIds[i];
       if (!id) continue;

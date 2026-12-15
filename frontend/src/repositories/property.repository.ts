@@ -1,5 +1,5 @@
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { PropertyFormValues, PropertySearchInput } from '@/schemas';
 import type {
   ListingType,
@@ -114,6 +114,7 @@ function mapDetail(row: PublicPropertyRow, media: PublicMediaRow[]): PropertyDet
 
 async function coversFor(propertyIds: string[]): Promise<Map<string, PublicMediaRow>> {
   if (propertyIds.length === 0) return new Map();
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from(PUBLIC_MEDIA_VIEW)
     .select('*')
@@ -133,6 +134,7 @@ function sanitizeKeyword(keyword: string): string {
 
 export const propertyRepository = {
   async listPublished(filters: PropertySearchInput): Promise<PropertyListResult> {
+    const supabase = await getSupabase();
     const from = (filters.page - 1) * filters.pageSize;
     const to = from + filters.pageSize - 1;
 
@@ -179,6 +181,7 @@ export const propertyRepository = {
   },
 
   async getBySlug(slug: string): Promise<PropertyDetail | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from(PUBLIC_PROPERTY_VIEW)
       .select('*')
@@ -192,6 +195,7 @@ export const propertyRepository = {
   },
 
   async getFeatured(limit: number): Promise<PropertySummary[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from(PUBLIC_PROPERTY_VIEW)
       .select('*')
@@ -206,6 +210,7 @@ export const propertyRepository = {
   },
 
   async listMedia(propertyId: string): Promise<PropertyMedia[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from(PUBLIC_MEDIA_VIEW)
       .select('*')
@@ -217,6 +222,7 @@ export const propertyRepository = {
 
   // ─── staff — base tables (Phase 6) ─────────────────────────────────────
   async listForStaff(filters: StaffPropertyFilters): Promise<StaffPropertyListResult> {
+    const supabase = await getSupabase();
     const page = filters.page ?? 1;
     const pageSize = filters.pageSize ?? 20;
     const from = (page - 1) * pageSize;
@@ -249,6 +255,7 @@ export const propertyRepository = {
   },
 
   async getForStaff(id: string): Promise<StaffPropertyDetail | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('properties')
       .select('*, areas(name), property_media(*)')
@@ -260,6 +267,7 @@ export const propertyRepository = {
   },
 
   async slugExists(slug: string, exceptId?: string): Promise<boolean> {
+    const supabase = await getSupabase();
     let query = supabase.from('properties').select('id').eq('slug', slug).limit(1);
     if (exceptId) query = query.neq('id', exceptId);
     const { data, error } = await query;
@@ -268,6 +276,7 @@ export const propertyRepository = {
   },
 
   async create(input: PropertyFormValues, meta: PropertyWriteMeta): Promise<string> {
+    const supabase = await getSupabase();
     const row = {
       ...toPropertyRow(input),
       reference_code: '', // trigger fills KP-#### when blank
@@ -280,6 +289,7 @@ export const propertyRepository = {
   },
 
   async update(id: string, input: PropertyFormValues, meta: PropertyUpdateMeta): Promise<void> {
+    const supabase = await getSupabase();
     const row = toPropertyRow(input);
     const patch = meta.canAssignAgent ? { ...row, agent_id: input.agentId ?? null } : row;
     const { error } = await supabase.from('properties').update(patch).eq('id', id);
@@ -287,17 +297,20 @@ export const propertyRepository = {
   },
 
   async setStatus(id: string, status: PropertyStatus): Promise<void> {
+    const supabase = await getSupabase();
     // `published_at` is stamped by a DB trigger on the first publish transition.
     const { error } = await supabase.from('properties').update({ status }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
 
   async setFeatured(id: string, featured: boolean): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('properties').update({ featured }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
 
   async setVerified(id: string, verified: boolean): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('properties').update({ verified }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },

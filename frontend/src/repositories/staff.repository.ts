@@ -1,5 +1,5 @@
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 export interface DashboardCounts {
   propertiesTotal: number;
@@ -13,6 +13,7 @@ export interface DashboardCounts {
 
 export const staffRepository = {
   async dashboardCounts(): Promise<DashboardCounts> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase.rpc('staff_dashboard_counts');
     if (error) throw normalizeSupabaseError(error);
     const c = (data ?? {}) as Record<string, number>;

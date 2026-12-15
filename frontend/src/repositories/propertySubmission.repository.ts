@@ -1,7 +1,7 @@
 import { fireLeadNotification } from './notifyLead';
 
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type {
   ListingType,
   Paginated,
@@ -80,6 +80,7 @@ export interface CreatePropertySubmissionInput {
 export const propertySubmissionRepository = {
   /** Public "list your property" submission (ADR-009). Never auto-published. */
   async create(input: CreatePropertySubmissionInput): Promise<void> {
+    const supabase = await getSupabase();
     const row = {
       submitter_name: input.submitterName,
       submitter_phone: input.submitterPhone,
@@ -101,6 +102,7 @@ export const propertySubmissionRepository = {
 
   // ─── staff (Phase 6) ───────────────────────────────────────────────────
   async list(filters: PropertySubmissionListFilters): Promise<Paginated<StaffPropertySubmission>> {
+    const supabase = await getSupabase();
     const page = filters.page ?? 1;
     const pageSize = filters.pageSize ?? 25;
     const from = (page - 1) * pageSize;
@@ -122,6 +124,7 @@ export const propertySubmissionRepository = {
   },
 
   async getById(id: string): Promise<StaffPropertySubmission | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('property_submissions')
       .select(SELECT)
@@ -132,12 +135,14 @@ export const propertySubmissionRepository = {
   },
 
   async setStatus(id: string, status: 'in_review' | 'declined'): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('property_submissions').update({ status }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
 
   /** Runs the `convert_property_submission` RPC; returns the new property id. */
   async convert(id: string, agentId: string | null): Promise<string> {
+    const supabase = await getSupabase();
     const args = agentId ? { p_submission_id: id, p_agent_id: agentId } : { p_submission_id: id };
     const { data, error } = await supabase.rpc('convert_property_submission', args);
     if (error) throw normalizeSupabaseError(error);

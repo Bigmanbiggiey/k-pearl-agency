@@ -1,5 +1,5 @@
 import { AppError, normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { StaffRole } from '@/types';
 
 export interface Profile {
@@ -32,6 +32,7 @@ const COLUMNS = 'id, full_name, phone, whatsapp, role';
 
 export const profileRepository = {
   async getById(id: string): Promise<Profile | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('profiles')
       .select(COLUMNS)
@@ -42,6 +43,7 @@ export const profileRepository = {
   },
 
   async listStaff(): Promise<Profile[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('profiles')
       .select(COLUMNS)
@@ -54,6 +56,7 @@ export const profileRepository = {
     id: string,
     patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'whatsapp'>>,
   ): Promise<void> {
+    const supabase = await getSupabase();
     const row: { full_name?: string; phone?: string | null; whatsapp?: string | null } = {};
     if (patch.fullName !== undefined) row.full_name = patch.fullName;
     if (patch.phone !== undefined) row.phone = patch.phone || null;
@@ -63,6 +66,7 @@ export const profileRepository = {
   },
 
   async setRole(id: string, role: StaffRole): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('profiles').update({ role }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
@@ -73,6 +77,7 @@ export const profileRepository = {
    * Supabase invite email and set the new profile's role (decision 19.c).
    */
   async invite(input: { email: string; fullName: string; role: StaffRole }): Promise<void> {
+    const supabase = await getSupabase();
     const response = (await supabase.functions.invoke('invite-staff', {
       body: input,
     })) as { error: unknown };

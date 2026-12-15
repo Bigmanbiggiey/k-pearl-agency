@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 type LeadTable = 'inquiries' | 'viewing_requests' | 'property_submissions';
 
@@ -8,8 +8,10 @@ type LeadTable = 'inquiries' | 'viewing_requests' | 'property_submissions';
  * so errors are swallowed.
  */
 export function fireLeadNotification(table: LeadTable, record: Record<string, unknown>): void {
-  void supabase.functions
-    .invoke('notify-lead', { body: { type: 'INSERT', table, record } })
+  void getSupabase()
+    .then((supabase) =>
+      supabase.functions.invoke('notify-lead', { body: { type: 'INSERT', table, record } }),
+    )
     .catch(() => {
       /* best effort */
     });
