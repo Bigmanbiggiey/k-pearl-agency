@@ -157,12 +157,17 @@ gate. Remaining items — a perf pass plus owner launch execution — are under
 
 **Development:**
 
-- [ ] **Performance tranche** — get Lighthouse Perf ≥90 on the live deploy.
-  Levers (from the trace, `docs/launch-audit.md` §Performance): reserve
-  space / skeletons for async regions so CLS ≈ 0 (property grids, Contact
-  details block, filters); dynamically import the Supabase client off the
-  public-page critical path; preload the variable fonts + `font-display:
-  swap`; consider prerendering the static shell.
+- [~] **Performance tranche**: built on `perf/lighthouse-tranche`
+  (2026-12-15).
+  - Local Lighthouse: Perf **90–95** on every prerendered public page (was
+    64–68), CLS ≈ 0, TBT ≤ 50 ms.
+  - Changes: full-height route fallback and reserved loading shapes (CLS);
+    build-time prerendering of the 9 static routes with the CSS inlined
+    (**ADR-014, proposed — needs owner acceptance**); single-pass,
+    time-sliced hydration; lazy Supabase client; Zod out of the entry chunk;
+    80px header mark.
+  - Remaining: merge, then confirm ≥90 on the live deploy.
+  - Details: `docs/launch-audit.md` §Performance.
 - [ ] First deploy done (`fea7df8`); hero/PageHeader/CTA heading-contrast bug
   found in the post-deploy smoke test and fixed (PR #4). Web Analytics 404
   still shows — owner toggle (below).
@@ -177,7 +182,8 @@ gate. Remaining items — a perf pass plus owner launch execution — are under
   `/_vercel/insights/script.js` 404 and the Best-practices −4)
 - [ ] Smoke test on the live URL: submit a test enquiry (→ row + notify-lead
   email), staff sign-in
-- [ ] Re-run Lighthouse after the performance tranche; confirm Perf ≥90
+- [ ] Re-run Lighthouse after the performance tranche is deployed; confirm
+  Perf ≥90 (`LH_BASE=<url> node scripts/lighthouse-audit.mjs` in `frontend/`)
 - [ ] Run the backup recovery drill once; log the date in `docs/backup-recovery.md`
 - [ ] Owner review/approval of draft site copy (`frontend/src/content/*`)
 

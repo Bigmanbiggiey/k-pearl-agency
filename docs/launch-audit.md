@@ -124,6 +124,73 @@ Ran Lighthouse 12 (mobile, simulated throttling) against
 **Recommendation:** a performance tranche (bundle/loading + CLS) before the
 ≥90 gate can be called met. Tracked in `docs/roadmap.md`.
 
+### Update — performance tranche (2026-12-15, branch `perf/lighthouse-tranche`)
+
+**Measured locally** with Lighthouse 13 (mobile, simulated throttling), on
+`vite preview` of a production build. The `.env` was the CI demo one, with no
+database reachable, so data regions stay in their loading/error states. The
+baseline was the same setup on `main`, and it reproduced the live numbers
+closely (About 68 vs 74 live, CLS 0.30 on both). **The live re-run is still
+owed.**
+
+| Page | Perf before → after | FCP | LCP | CLS before → after | TBT |
+| --- | --- | --- | --- | --- | --- |
+| / | 64 → **90–92** | 2.5 s | 2.8–3.1 s | 0.296 → 0.001 | 30–50 ms |
+| /properties | 66 → **95** | 2.3 s | 2.4 s | 0.296 → 0.022 | 20–30 ms |
+| /about | 68 → **95** | 2.3 s | 2.4 s | 0.296 → 0.001 | 0–10 ms |
+| /contact | 67 → **92–95** | 2.3 s | 2.4 s | 0.276 → 0.023 | 40–200 ms |
+| /properties/:slug | 80 → 85 | 2.7 s | 3.8 s | 0.001 → 0 | 20–30 ms |
+
+The ranges cover two consecutive runs. A11y stayed at 100 (96 on the detail
+page, which has no data locally).
+
+**What changed, and what each fixed:**
+
+1. **CLS: full-height route fallback.** The real culprit was the
+   lazy-route spinner, not the data. At `min-h-[50vh]` it left the footer in
+   view, then the page rendered and pushed the footer down. That one shift
+   scored 0.295 on *every* page, including the fully static `/about`. The
+   fallback is now `min-h-dvh`. The Contact details block and the footer
+   contact rows also reserve their final shape while loading.
+2. **LCP/FCP: build-time prerendering (ADR-014).** The nine static public
+   routes ship as real HTML, so the header, hero or page header, and copy
+   paint before any JS runs. The stylesheet (~8 KB gz) is inlined into those
+   pages, which removed the only render-blocking request.
+3. **Hydration done in one pass.** Public routes moved from `React.lazy` to
+   React Router's route-level `lazy`, and `main.tsx` hydrates only after the
+   matched page module has loaded. Under `React.lazy`, the page suspended
+   mid-hydration, and any update that arrived first (the auth session) made
+   React throw away the prerendered page and re-render it. That caused a
+   duplicate `<title>`/canonical and a layout shift. It was caught by a
+   hydration check across all routes; now 0 DOM replacements and one title
+   per page in every run.
+4. **TBT: hydrate in a transition.** `startTransition(() => hydrateRoot(...))`
+   time-slices hydration, taking TBT from 100–440 ms to ≤50 ms on most runs.
+5. **Bytes off the critical path:**
+   - **Supabase client lazy-loaded** with `getSupabase()`: −57 KB gz from the
+     initial modulepreloads.
+   - **Zod out of the entry chunk.** `lib/env.ts` was the only startup
+     importer: −19 KB gz (index 85 → 66 KB gz).
+   - **Header mark** served from an 80×80 copy, `kpearl-mark-80.png` (6.7 KB),
+     instead of the 512×512 master (144 KB). React auto-preloads it at high
+     priority, so the old file competed directly with LCP.
+
+**Not done / remaining:**
+- **Live re-run.** Once deployed, run
+  `LH_BASE=https://k-pearl-agency.vercel.app node scripts/lighthouse-audit.mjs`
+  (or against the Vercel preview URL) and record it here.
+- **Font preloads were not added.** With the CSS inlined, the `@font-face`
+  rules are discovered during HTML parse. Fontsource already sets
+  `font-display: swap` (verified in the built CSS), and preloading would spend
+  bandwidth that the LCP text doesn't wait on.
+- **Property detail (85)** is not prerendered. It is dynamic and
+  data-dependent (ADR-014 consequences). Its remaining cost is the SPA cold
+  start plus the data fetch.
+- The `AuthProvider` still loads the Supabase client on public pages (session
+  check) right after hydration. That costs a ~200 ms main-thread task, now
+  outside the critical path. Scoping auth to `/staff` would remove it if
+  later measurement shows a need.
+
 ## Security
 
 Phase 7 tranche 3. Reviewed `docs/security.md` line by line against both the

@@ -4,8 +4,11 @@
 > copy-pasteable steps. This document is the reference for *why* each choice
 > was made. Backup/recovery: `docs/backup-recovery.md`.
 >
-> `frontend/vercel.json` carries the SPA rewrite (deep links → `index.html`),
-> conservative security headers, and immutable caching for hashed assets. The
+> `frontend/vercel.json` carries `cleanUrls` (prerendered pages:
+> `/about` → `about.html`, ADR-014), the SPA rewrite (every other deep link →
+> the empty shell `spa.html`; **not** `index.html`, which is now the
+> prerendered home page), conservative security headers, and immutable
+> caching for hashed assets. The
 > Vercel project's **Root Directory must be `frontend`**.
 
 ## Target (confirmed 2026-08-27)

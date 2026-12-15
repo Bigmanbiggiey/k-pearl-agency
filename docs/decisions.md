@@ -317,3 +317,55 @@ this needs to be closed, not just papered over with new tests on top.
   silently invisible outside a developer's own `supabase start` session.
 - Accessibility assertions (axe-core) are added into these same specs in the
   next tranche rather than a separate tool.
+
+## ADR-014 — Build-time prerendering of the static public routes
+
+**Status:** Proposed — 2026-12-15 — implemented on `perf/lighthouse-tranche`;
+needs owner acceptance before merge. Brings forward the "evaluate build-time
+prerendering (still on Vite)" step ADR-008 deferred to post-launch.
+
+### Context
+Live Lighthouse (2026-08-31) scored Performance 50–76 against the ≥90 launch
+target (CLAUDE.md §10). The trace showed the SPA cold start dominated LCP:
+nothing meaningful painted until the JS bundles downloaded and executed and
+React mounted. ADR-008 kept the Vite SPA and named build-time prerendering as
+the next step if needed. ADR-011 rules out runtime SSR.
+
+### Decision
+- **Still a Vite SPA, with no server.** The build adds two steps. An SSR build
+  of `src/entry-server.tsx` runs, then `scripts/prerender.mjs` renders each
+  route in `PRERENDER_ROUTES` (`src/app/prerenderRoutes.ts`: home, properties,
+  services, about, contact, areas, list-your-property, privacy, terms) to
+  static HTML with React 19 `prerenderToNodeStream`. `<Seo>` head tags go into
+  `<head>`, and the stylesheet is inlined.
+- **Data is never prerendered.** React Query does not fetch on the server, so
+  data regions render their loading state, the same markup as the browser's
+  first render. Listings and settings are fetched client-side as before.
+- The browser **hydrates** a prerendered page (`hydrateRoot`) only after the
+  router has loaded the matched page module. Public routes use React Router's
+  route-level `lazy`, so hydration finishes in one pass. The hydration itself
+  runs in a transition, in time slices, to keep Total Blocking Time low.
+- Dynamic routes (`/properties/:slug`), `/staff/*`, the 404, and any
+  prerendered path opened with a query string get the empty shell `spa.html`
+  and render client-side, as before.
+- Vercel serves `<route>.html` through `cleanUrls`, and the catch-all rewrite
+  now targets `/spa.html`. `vite preview` copies this with a small plugin.
+
+### Consequences
+- The header, hero/page header and static copy paint from HTML. Local
+  Lighthouse: Perf 90–95 on every prerendered page (was 64–68), CLS ≈ 0,
+  TBT ≤ 50 ms. The live re-run is still owed. See `docs/launch-audit.md`
+  §Performance.
+- Crawlers that don't run JS now see real content and metadata on the static
+  pages. This is a side benefit, not the motivation.
+- Code that renders on a public static route must be **safe to import and
+  render in Node** (no `window`/`document` at module scope or during render),
+  and its **first render must be deterministic**. Data must render a loading
+  state on the first pass (use `isPending`, not `isLoading`, which is `false`
+  on the server). `src/entry-server.test.tsx` guards this.
+- An inline `<style>` is now present, so a future CSP (deferred) must allow it
+  through a hash or `'unsafe-inline'` for `style-src`.
+- Property detail pages are not prerendered. They depend on published data,
+  and per-listing static generation would need a rebuild on every publish.
+  Revisit post-launch with Search Console data, as ADR-008 intended.
+
