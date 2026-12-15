@@ -15,7 +15,7 @@ import { useDebouncedCallback, useProperties } from '@/hooks';
 
 export default function PropertiesPage() {
   const { filters, setFilter, clearFilters } = usePropertyFilters();
-  const { data, isLoading, isError } = useProperties(filters);
+  const { data, isPending, isError } = useProperties(filters);
 
   const total = data?.total ?? 0;
   const filtered = hasActiveFilters(filters) || filters.page > 1;
@@ -42,7 +42,7 @@ export default function PropertiesPage() {
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted" aria-live="polite">
-            {isLoading ? 'Loading…' : `${total} ${total === 1 ? 'property' : 'properties'}`}
+            {isPending ? 'Loading…' : `${total} ${total === 1 ? 'property' : 'properties'}`}
           </p>
           <div className="flex items-center gap-3">
             <SortSelect value={filters.sort} onChange={(v) => setFilter('sort', v)} />
@@ -81,7 +81,7 @@ export default function PropertiesPage() {
           <div>
             <ActiveFilterChips filters={filters} setFilter={setFilter} />
 
-            {!isLoading && !isError && total === 0 ? (
+            {!isPending && !isError && total === 0 ? (
               <div className="rounded-md border border-line bg-ivory p-8 text-center">
                 <p className="text-charcoal">No properties match these filters.</p>
                 {hasActiveFilters(filters) ? (
@@ -98,7 +98,7 @@ export default function PropertiesPage() {
               <>
                 <PropertyGrid
                   properties={data?.items}
-                  isLoading={isLoading}
+                  isLoading={isPending}
                   isError={isError}
                   skeletonCount={6}
                 />

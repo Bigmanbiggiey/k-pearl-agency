@@ -4,8 +4,28 @@ import { EnquiryForm } from '@/features/lead-forms';
 import { useSiteSettings } from '@/hooks';
 import { mailtoHref, telHref, whatsappHref } from '@/lib/contact';
 
+const DETAIL_LABELS = ['Phone', 'WhatsApp', 'Email', 'Hours'] as const;
+
+function ContactDetailsSkeleton() {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Loading contact details…</span>
+      <dl className="divide-y divide-line" aria-hidden="true">
+        {DETAIL_LABELS.map((label) => (
+          <div key={label} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+            <dt className="text-sm font-medium text-charcoal">{label}</dt>
+            <dd
+              className={`w-40 animate-pulse rounded bg-line/60 ${label === 'Hours' ? 'h-10' : 'h-6'}`}
+            />
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export default function ContactPage() {
-  const { data: settings, isLoading, isError } = useSiteSettings();
+  const { data: settings, isPending, isError } = useSiteSettings();
 
   return (
     <>
@@ -22,7 +42,8 @@ export default function ContactPage() {
 
       <Section>
         <Container className="max-w-2xl px-0">
-          {isLoading ? <p className="text-muted">Loading contact details…</p> : null}
+          {/* Same rows as the loaded list, so nothing below shifts when it arrives. */}
+          {isPending ? <ContactDetailsSkeleton /> : null}
           {isError ? (
             <p className="text-muted">We couldn’t load the contact details just now.</p>
           ) : null}

@@ -7,6 +7,9 @@
  * Run via `npm run audit:lighthouse` (builds first). Prints a table; paste
  * the real numbers into docs/launch-audit.md — this script does not write
  * the doc itself.
+ *
+ * Set LH_BASE to audit a deployed site instead of a local preview, e.g.
+ *   LH_BASE=https://k-pearl-agency.vercel.app node scripts/lighthouse-audit.mjs
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -21,11 +24,13 @@ const require = createRequire(import.meta.url);
 const viteBin = resolvePath(dirname(require.resolve('vite/package.json')), 'bin/vite.js');
 
 const PORT = 4175;
-const BASE = `http://127.0.0.1:${PORT}`;
+const REMOTE_BASE = process.env.LH_BASE?.replace(/\/$/, '');
+const BASE = REMOTE_BASE ?? `http://127.0.0.1:${PORT}`;
 
 const PAGES = [
   ['Home', '/'],
   ['Properties', '/properties'],
+  ['About', '/about'],
   ['Property detail', '/properties/2-bed-apartment-kilimani'],
   ['Contact', '/contact'],
 ];
@@ -48,11 +53,13 @@ async function main() {
   // Spawn vite's own bin directly (node -> vite.js) rather than through
   // npx/a shell — an extra cmd.exe layer on Windows was swallowing this
   // process's stdio entirely, with no error and no output.
-  const server = spawn(
-    process.execPath,
-    [viteBin, 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
-    { stdio: 'inherit' },
-  );
+  const server = REMOTE_BASE
+    ? null
+    : spawn(
+        process.execPath,
+        [viteBin, 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+        { stdio: 'inherit' },
+      );
 
   try {
     await waitForServer(BASE);
@@ -70,11 +77,15 @@ async function main() {
           onlyCategories: ['performance', 'accessibility'],
           logLevel: 'error',
         });
-        const { performance, accessibility } = result.lhr.categories;
+        const { categories, audits } = result.lhr;
         rows.push({
           page: name,
-          performance: Math.round(performance.score * 100),
-          accessibility: Math.round(accessibility.score * 100),
+          performance: Math.round(categories.performance.score * 100),
+          accessibility: Math.round(categories.accessibility.score * 100),
+          FCP: audits['first-contentful-paint'].displayValue,
+          LCP: audits['largest-contentful-paint'].displayValue,
+          CLS: audits['cumulative-layout-shift'].displayValue,
+          TBT: audits['total-blocking-time'].displayValue,
         });
       }
       console.table(rows);
@@ -97,7 +108,7 @@ async function main() {
       }
     }
   } finally {
-    server.kill();
+    server?.kill();
   }
 }
 

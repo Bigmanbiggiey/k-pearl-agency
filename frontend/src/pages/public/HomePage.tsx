@@ -48,7 +48,7 @@ export default function HomePage() {
         <div className="mt-8">
           <PropertyGrid
             properties={featured.data}
-            isLoading={featured.isLoading}
+            isLoading={featured.isPending}
             isError={featured.isError}
             emptyMessage="Featured properties will appear here once listings are published."
           />
@@ -95,7 +95,7 @@ export default function HomePage() {
         <div className="mt-8">
           <PropertyGrid
             properties={latest.data}
-            isLoading={latest.isLoading}
+            isLoading={latest.isPending}
             isError={latest.isError}
             emptyMessage="New listings will appear here."
           />
