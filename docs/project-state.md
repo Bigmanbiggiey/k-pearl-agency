@@ -6,8 +6,8 @@
 deployed to Vercel.
 - **Performance tranche:** built on `perf/lighthouse-tranche` (2026-12-15),
   not yet merged. Local Lighthouse Perf is 90–95 on every prerendered public
-  page (live was 50–76). It needs owner acceptance of **ADR-014**
-  (build-time prerendering), a merge, and a live Lighthouse re-run.
+  page (live was 50–76). **ADR-014** (build-time prerendering) accepted
+  2026-12-15; merge + live Lighthouse re-run follow.
 - After that: owner launch execution. See `docs/roadmap.md` "Owner launch
   checklist" and `docs/go-live-runbook.md`.)*
 
@@ -83,7 +83,7 @@ and ADR-014.
 - Local Lighthouse Perf **90–95** on /, /properties, /about and /contact
   (was 64–68), CLS ≈ 0, TBT ≤ 50 ms.
 - Still owed:
-  1. Owner accepts ADR-014 (build-time prerendering, which brings ADR-008's
+  1. ~~Owner accepts ADR-014~~ — accepted 2026-12-15 (build-time prerendering, which brings ADR-008's
      post-launch step forward).
   2. Merge; Vercel deploys.
   3. `LH_BASE=https://k-pearl-agency.vercel.app node scripts/lighthouse-audit.mjs`
@@ -142,7 +142,7 @@ before/after table.
   - `RouteFallback` is now `min-h-dvh`. The 50vh spinner left the footer
     visible and then shoved it down, scoring 0.295 on every page.
   - Contact details skeleton; footer contact rows reserved while loading.
-- **Prerendering (ADR-014, proposed):**
+- **Prerendering (ADR-014, accepted 2026-12-15):**
   - `src/entry-server.tsx` + `scripts/prerender.mjs` prerender
     `PRERENDER_ROUTES` to `dist/<route>.html` with the CSS inlined.
   - `dist/spa.html` is the fallback shell. `vercel.json` gains `cleanUrls`,

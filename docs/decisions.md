@@ -320,9 +320,9 @@ this needs to be closed, not just papered over with new tests on top.
 
 ## ADR-014 — Build-time prerendering of the static public routes
 
-**Status:** Proposed — 2026-12-15 — implemented on `perf/lighthouse-tranche`;
-needs owner acceptance before merge. Brings forward the "evaluate build-time
-prerendering (still on Vite)" step ADR-008 deferred to post-launch.
+**Status:** Accepted by the project owner — 2026-12-15 (PR #8). Brings
+forward the "evaluate build-time prerendering (still on Vite)" step ADR-008
+deferred to post-launch.
 
 ### Context
 Live Lighthouse (2026-08-31) scored Performance 50–76 against the ≥90 launch

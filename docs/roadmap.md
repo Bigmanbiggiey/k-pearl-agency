@@ -163,7 +163,7 @@ gate. Remaining items — a perf pass plus owner launch execution — are under
     64–68), CLS ≈ 0, TBT ≤ 50 ms.
   - Changes: full-height route fallback and reserved loading shapes (CLS);
     build-time prerendering of the 9 static routes with the CSS inlined
-    (**ADR-014, proposed — needs owner acceptance**); single-pass,
+    (**ADR-014, accepted 2026-12-15**); single-pass,
     time-sliced hydration; lazy Supabase client; Zod out of the entry chunk;
     80px header mark.
   - Remaining: merge, then confirm ≥90 on the live deploy.

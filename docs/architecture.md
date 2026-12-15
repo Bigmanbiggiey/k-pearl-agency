@@ -112,7 +112,7 @@ states explicitly.
 
 ## 8. Rendering and loading
 
-ADR-014 (proposed) covers this, along with `docs/launch-audit.md` §Performance.
+ADR-014 (accepted) covers this, along with `docs/launch-audit.md` §Performance.
 
 - **Prerendered static routes.** `npm run build` prerenders every route in
   `src/app/prerenderRoutes.ts` to `dist/<route>.html`, using
