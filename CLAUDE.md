@@ -122,7 +122,9 @@ K Pearl branding is premium black + gold.
 
 Logo assets are in `frontend/public/assets/branding/` (owner asset kit,
 decision 25.b — delivered 2026-09-01):
-- `kpearl-mark.png` — pearl-in-shell emblem, transparent (used in the header)
+- `kpearl-mark.png` — pearl-in-shell emblem, transparent, 512×512 master
+- `kpearl-mark-80.png` — the header mark: the master downscaled to 80×80
+  (2× its 40px render size; 6.7 KB vs 144 KB). Regenerate if the master changes.
 - `kpearl-lockup-header.png` / `kpearl-lockup-full.png` — horizontal lockups,
   transparent, gold-on-dark (available; not loaded by default — large PNGs)
 - `kpearl-favicon-16/32.png`, `kpearl-apple-touch-icon.png`, `kpearl-icon-512.png`

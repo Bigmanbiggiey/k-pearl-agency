@@ -15,7 +15,8 @@ Logo assets — owner asset kit in `frontend/public/assets/branding/`
 
 | File | Use |
 | --- | --- |
-| `kpearl-mark.png` | pearl-in-shell emblem, transparent — the header mark (rendered 40px next to the text wordmark) |
+| `kpearl-mark.png` | pearl-in-shell emblem, transparent, 512×512 master (144 KB — not loaded by the app) |
+| `kpearl-mark-80.png` | the header mark: `kpearl-mark.png` downscaled to 80×80 (2× its 40px render size, 6.7 KB) — derived for performance, regenerate if the master changes |
 | `kpearl-lockup-header.png` | mark + "K.pearl AGENCY", transparent, gold-on-dark — full header lockup (available; not wired — 354 KB PNG, would hurt LCP) |
 | `kpearl-lockup-full.png` | as above + tagline — larger uses |
 | `kpearl-favicon-16.png` / `-32.png` | browser tab |
