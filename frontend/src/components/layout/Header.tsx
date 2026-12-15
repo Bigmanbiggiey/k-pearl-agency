@@ -16,7 +16,7 @@ function Logo() {
   return (
     <NavLink to="/" className="flex items-center gap-3" aria-label={`${BRAND.name} — home`}>
       <img
-        src="/assets/branding/kpearl-mark.png"
+        src="/assets/branding/kpearl-mark-80.png"
         alt=""
         className="h-10 w-10"
         width={40}

@@ -1,5 +1,5 @@
-import { lazy } from 'react';
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { lazy, type ComponentType } from 'react';
+import type { RouteObject } from 'react-router-dom';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { StaffLayout } from '@/components/layout/StaffLayout';
@@ -8,20 +8,24 @@ import { RequireAdmin } from '@/features/auth';
 /**
  * Route table. Public routes under `/`, staff routes under `/staff`
  * (docs/architecture.md §4). Pages are lazily loaded — the layouts provide the
- * <Suspense> boundary.
+ * <Suspense> boundary. This module only declares routes; the browser router is
+ * created in `App.tsx` and the static one in `entry-server.tsx`, so it is safe
+ * to import outside a browser.
  */
 
-const HomePage = lazy(() => import('@/pages/public/HomePage'));
-const PropertiesPage = lazy(() => import('@/pages/public/PropertiesPage'));
-const PropertyDetailPage = lazy(() => import('@/pages/public/PropertyDetailPage'));
-const ServicesPage = lazy(() => import('@/pages/public/ServicesPage'));
-const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
-const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
-const AreasPage = lazy(() => import('@/pages/public/AreasPage'));
-const ListYourPropertyPage = lazy(() => import('@/pages/public/ListYourPropertyPage'));
-const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
-const TermsPage = lazy(() => import('@/pages/public/TermsPage'));
-const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
+/**
+ * Public pages use React Router's route-level `lazy`, not `React.lazy`. The
+ * router loads the matched page module *before* it renders, so `main.tsx` can
+ * wait for that and hydrate the prerendered HTML in one synchronous pass. With
+ * `React.lazy` the page suspended mid-hydration, and any update arriving
+ * first (e.g. the auth session) made React discard the prerendered page and
+ * re-render it — duplicate <title>s and a layout shift.
+ */
+function page(load: () => Promise<{ default: ComponentType }>) {
+  return async (): Promise<Pick<RouteObject, 'Component'>> => ({
+    Component: (await load()).default,
+  });
+}
 
 const StaffLoginPage = lazy(() => import('@/pages/admin/StaffLoginPage'));
 const StaffForgotPage = lazy(() => import('@/pages/admin/StaffForgotPage'));
@@ -39,17 +43,23 @@ export const routes: RouteObject[] = [
   {
     element: <PublicLayout />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'properties', element: <PropertiesPage /> },
-      { path: 'properties/:slug', element: <PropertyDetailPage /> },
-      { path: 'services', element: <ServicesPage /> },
-      { path: 'about', element: <AboutPage /> },
-      { path: 'contact', element: <ContactPage /> },
-      { path: 'areas', element: <AreasPage /> },
-      { path: 'list-your-property', element: <ListYourPropertyPage /> },
-      { path: 'privacy', element: <PrivacyPage /> },
-      { path: 'terms', element: <TermsPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { index: true, lazy: page(() => import('@/pages/public/HomePage')) },
+      { path: 'properties', lazy: page(() => import('@/pages/public/PropertiesPage')) },
+      {
+        path: 'properties/:slug',
+        lazy: page(() => import('@/pages/public/PropertyDetailPage')),
+      },
+      { path: 'services', lazy: page(() => import('@/pages/public/ServicesPage')) },
+      { path: 'about', lazy: page(() => import('@/pages/public/AboutPage')) },
+      { path: 'contact', lazy: page(() => import('@/pages/public/ContactPage')) },
+      { path: 'areas', lazy: page(() => import('@/pages/public/AreasPage')) },
+      {
+        path: 'list-your-property',
+        lazy: page(() => import('@/pages/public/ListYourPropertyPage')),
+      },
+      { path: 'privacy', lazy: page(() => import('@/pages/public/PrivacyPage')) },
+      { path: 'terms', lazy: page(() => import('@/pages/public/TermsPage')) },
+      { path: '*', lazy: page(() => import('@/pages/public/NotFoundPage')) },
     ],
   },
 
@@ -89,5 +99,3 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
-
-export const router = createBrowserRouter(routes);

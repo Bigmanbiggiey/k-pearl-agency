@@ -94,6 +94,9 @@ Use route-level metadata and structured content.
 
 If the project later requires SSR/SSG for SEO, document the architectural change before migrating away from Vite SPA. MVP should remain Vite unless an SEO requirement makes the tradeoff necessary.
 
+The static public routes are prerendered at build time for performance
+(ADR-014, §8). There is still no SSR and no server.
+
 ## 7. Error handling
 
 Repositories normalize Supabase/database errors into application-level errors.
@@ -106,3 +109,36 @@ UI handles:
 - error
 - success
 states explicitly.
+
+## 8. Rendering and loading
+
+ADR-014 (accepted) covers this, along with `docs/launch-audit.md` §Performance.
+
+- **Prerendered static routes.** `npm run build` prerenders every route in
+  `src/app/prerenderRoutes.ts` to `dist/<route>.html`, using
+  `src/entry-server.tsx` and `scripts/prerender.mjs`. The browser hydrates
+  that HTML. All other routes get the empty `spa.html` shell and render
+  client-side.
+- **Rules for code on a prerendered route:**
+  - Nothing may touch `window`/`document` at import or during render.
+  - The first render must match the server's: data regions show their loading
+    state (`isPending`), with no time- or locale-dependent output unless it is
+    marked `suppressHydrationWarning`.
+  - `src/entry-server.test.tsx` checks every prerendered route renders in Node.
+- **Route code-splitting.** Public pages use React Router's route-level `lazy`
+  (`page()` in `app/router.tsx`). The matched page module is loaded *before*
+  render, which keeps hydration to a single pass. Staff pages still use
+  `React.lazy` with the layout's `<Suspense>`, because they are never
+  prerendered.
+- **Supabase client** (`lib/supabase.ts`) is created on first use through a
+  dynamic import (`getSupabase()`), so its ~57 KB (gz) chunk is not on the
+  critical rendering path. Repositories `await getSupabase()`. Nothing else
+  may import it (ESLint).
+- **Startup code stays light.** `lib/env.ts` validates by hand rather than with
+  Zod, which loads with the form and search chunks instead of the entry chunk.
+- **Layout stability:**
+  - Async regions reserve their final shape while loading: property-grid
+    skeletons, the Contact details skeleton, and the footer contact rows.
+  - The route-chunk fallback is full-height, so the footer never jumps into
+    view.
+

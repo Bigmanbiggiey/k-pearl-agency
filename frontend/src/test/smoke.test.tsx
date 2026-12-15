@@ -17,8 +17,8 @@ vi.mock('@/hooks', () => ({
   useSiteSettings: () => ({ data: undefined }),
   useAreas: () => ({ data: [] }),
   groupAreasByCounty: () => [],
-  useFeaturedProperties: () => ({ data: [], isLoading: false, isError: false }),
-  useLatestProperties: () => ({ data: [], isLoading: false, isError: false }),
+  useFeaturedProperties: () => ({ data: [], isPending: false, isError: false }),
+  useLatestProperties: () => ({ data: [], isPending: false, isError: false }),
   useProperty: () => ({ data: null, isLoading: false, isError: false }),
 }));
 

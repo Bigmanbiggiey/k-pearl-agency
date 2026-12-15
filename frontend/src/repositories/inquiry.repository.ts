@@ -1,7 +1,7 @@
 import { fireLeadNotification } from './notifyLead';
 
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type {
   InquiryStatus,
   InquiryType,
@@ -69,6 +69,7 @@ export interface CreateInquiryInput {
 export const inquiryRepository = {
   /** Public insert. Anon has no SELECT on the row, so nothing is returned. */
   async create(input: CreateInquiryInput): Promise<void> {
+    const supabase = await getSupabase();
     const row = {
       type: input.type,
       property_id: input.propertyId ?? null,
@@ -85,6 +86,7 @@ export const inquiryRepository = {
 
   // ─── staff (Phase 6) ───────────────────────────────────────────────────
   async list(filters: InquiryListFilters): Promise<Paginated<StaffInquiry>> {
+    const supabase = await getSupabase();
     const page = filters.page ?? 1;
     const pageSize = filters.pageSize ?? 25;
     const from = (page - 1) * pageSize;
@@ -109,6 +111,7 @@ export const inquiryRepository = {
   },
 
   async getById(id: string): Promise<StaffInquiry | null> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('inquiries')
       .select(SELECT)
@@ -119,11 +122,13 @@ export const inquiryRepository = {
   },
 
   async updateStatus(id: string, status: InquiryStatus): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('inquiries').update({ status }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },
 
   async assign(id: string, staffId: string | null): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase
       .from('inquiries')
       .update({ assigned_to: staffId })
@@ -132,6 +137,7 @@ export const inquiryRepository = {
   },
 
   async updateNotes(id: string, notes: string): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase
       .from('inquiries')
       .update({ internal_notes: notes || null })

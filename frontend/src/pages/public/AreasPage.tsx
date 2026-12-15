@@ -5,7 +5,7 @@ import { PageHeader, Section } from '@/components/ui';
 import { groupAreasByCounty, useAreas } from '@/hooks';
 
 export default function AreasPage() {
-  const { data: areas, isLoading, isError } = useAreas();
+  const { data: areas, isPending, isError } = useAreas();
   const grouped = groupAreasByCounty(areas ?? []);
 
   return (
@@ -22,7 +22,7 @@ export default function AreasPage() {
       />
 
       <Section>
-        {isLoading ? <p className="text-muted">Loading areas…</p> : null}
+        {isPending ? <p className="text-muted">Loading areas…</p> : null}
         {isError ? <p className="text-muted">We couldn’t load the area list just now.</p> : null}
 
         <div className="space-y-10">

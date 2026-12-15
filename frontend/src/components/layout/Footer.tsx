@@ -58,7 +58,12 @@ export function Footer() {
                 {settings.byAppointment ? <li>Viewings &amp; meetings by appointment</li> : null}
               </>
             ) : (
-              <li className="text-surface/50">Loading…</li>
+              // Reserve the three contact rows so the footer keeps its height.
+              <>
+                <li className="text-surface/50">Loading contact details…</li>
+                <li aria-hidden="true">&nbsp;</li>
+                <li aria-hidden="true">&nbsp;</li>
+              </>
             )}
           </ul>
         </div>
@@ -66,7 +71,9 @@ export function Footer() {
 
       <div className="border-t border-surface/10">
         <Container className="flex flex-col gap-2 py-6 text-xs text-surface/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} K Pearl Agency. All rights reserved.</p>
+          {/* suppressHydrationWarning: prerendered at build time; the year can
+              roll over between build and visit. */}
+          <p suppressHydrationWarning>© {year} K Pearl Agency. All rights reserved.</p>
           <p className="flex gap-4">
             <Link to="/privacy" className="hover:text-gold">
               Privacy

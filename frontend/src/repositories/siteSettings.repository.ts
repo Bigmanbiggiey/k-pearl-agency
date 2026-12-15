@@ -1,9 +1,10 @@
 import { AppError, normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { SiteSettings } from '@/types';
 
 export const siteSettingsRepository = {
   async get(): Promise<SiteSettings> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('site_settings')
       .select('phone, whatsapp, email, hours_weekday, hours_weekend, by_appointment')
@@ -23,6 +24,7 @@ export const siteSettingsRepository = {
 
   /** Admin-only (RLS). The table is a single row keyed `id = true`. */
   async update(patch: Partial<SiteSettings>): Promise<void> {
+    const supabase = await getSupabase();
     const row: {
       phone?: string;
       whatsapp?: string;

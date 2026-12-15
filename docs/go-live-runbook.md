@@ -104,8 +104,10 @@ Against `https://k-pearl-agency.vercel.app`:
 - [ ] Home page renders; no console errors.
 - [ ] **Deep link works:** open
       `…/properties/<some-slug>` in a fresh tab and hard-refresh — it must
-      load, not 404. (Proves the `vercel.json` rewrite.) If it 404s, the
-      Root Directory or the rewrite is wrong.
+      load, not 404. (Proves the `vercel.json` rewrite to `spa.html`.) If it
+      404s, the Root Directory or the rewrite is wrong. Also hard-refresh
+      `…/about` — it must show the About page (prerendered via `cleanUrls`),
+      not the home page.
 - [ ] Submit a test enquiry from the Contact page → success message; a row
       appears in `inquiries`; `notify-lead` logs or sends (Supabase →
       Edge Functions → Logs).

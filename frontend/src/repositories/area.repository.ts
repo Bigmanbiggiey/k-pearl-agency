@@ -1,5 +1,5 @@
 import { normalizeSupabaseError } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 export interface Area {
   id: string;
@@ -41,6 +41,7 @@ export interface AreaInput {
 
 export const areaRepository = {
   async listActive(): Promise<Area[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('areas')
       .select(COLUMNS)
@@ -53,6 +54,7 @@ export const areaRepository = {
 
   /** Admin — every area including inactive ones. */
   async listAll(): Promise<Area[]> {
+    const supabase = await getSupabase();
     const { data, error } = await supabase
       .from('areas')
       .select(COLUMNS)
@@ -63,6 +65,7 @@ export const areaRepository = {
   },
 
   async create(input: AreaInput): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('areas').insert({
       county: input.county,
       name: input.name,
@@ -73,6 +76,7 @@ export const areaRepository = {
   },
 
   async update(id: string, input: AreaInput): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase
       .from('areas')
       .update({
@@ -86,6 +90,7 @@ export const areaRepository = {
   },
 
   async setActive(id: string, isActive: boolean): Promise<void> {
+    const supabase = await getSupabase();
     const { error } = await supabase.from('areas').update({ is_active: isActive }).eq('id', id);
     if (error) throw normalizeSupabaseError(error);
   },

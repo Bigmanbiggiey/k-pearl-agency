@@ -1,21 +1,15 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { Analytics } from '@vercel/analytics/react';
-import { RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
+import { AppShell } from '@/app/AppShell';
 import { queryClient } from '@/app/queryClient';
-import { router } from '@/app/router';
-import { RootErrorBoundary } from '@/components/RootErrorBoundary';
-import { AuthProvider } from '@/features/auth';
+import { routes } from '@/app/router';
+
+export const router = createBrowserRouter(routes);
 
 export function App() {
   return (
-    <RootErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <RouterProvider router={router} />
-        </AuthProvider>
-        <Analytics />
-      </QueryClientProvider>
-    </RootErrorBoundary>
+    <AppShell queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </AppShell>
   );
 }

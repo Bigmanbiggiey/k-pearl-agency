@@ -3,10 +3,13 @@
 ## Current status
 
 **Phase:** 7 — Quality and launch *(5 tranches merged to `main` (PR #1),
-deployed to Vercel. One **performance tranche** still owed — live Lighthouse
-is A11y 100 / SEO 100 but Perf 50–76. Then owner launch execution — see
-`docs/roadmap.md`
-"Owner launch checklist" and `docs/go-live-runbook.md`.)*
+deployed to Vercel.
+- **Performance tranche:** built on `perf/lighthouse-tranche` (2026-12-15),
+  not yet merged. Local Lighthouse Perf is 90–95 on every prerendered public
+  page (live was 50–76). **ADR-014** (build-time prerendering) accepted
+  2026-12-15; merge + live Lighthouse re-run follow.
+- After that: owner launch execution. See `docs/roadmap.md` "Owner launch
+  checklist" and `docs/go-live-runbook.md`.)*
 
 **State:** Phases 0–5 done. Phase 6 built the whole authenticated admin app
 behind `/staff` in four tranches: (1) real Supabase Auth — `AuthProvider`/context,
@@ -74,10 +77,21 @@ merged to `main` via **PR #1**, and the site is deployed to
   shifting layout; LCP 3–7 s from SPA cold-start. Full trace +
   recommendations in `docs/launch-audit.md` §Performance.
 
-**Still owed — development:** a **performance tranche** (reserve space for
-async regions → CLS ≈ 0; dynamic-import the Supabase client; preload fonts +
-`font-display: swap`; consider prerendering the shell), then re-run
-Lighthouse for the ≥90 gate.
+**Performance tranche (2026-12-15, branch `perf/lighthouse-tranche`):**
+built and locally verified. Details in `docs/launch-audit.md` §Performance
+and ADR-014.
+- Local Lighthouse Perf **90–95** on /, /properties, /about and /contact
+  (was 64–68), CLS ≈ 0, TBT ≤ 50 ms.
+- Still owed:
+  1. ~~Owner accepts ADR-014~~ — accepted 2026-12-15 (build-time prerendering, which brings ADR-008's
+     post-launch step forward).
+  2. Merge; Vercel deploys.
+  3. `LH_BASE=https://k-pearl-agency.vercel.app node scripts/lighthouse-audit.mjs`
+     to confirm ≥90 live.
+  4. Re-run the runbook §3 smoke test (deep link plus a hard refresh of
+     `/about`; the routing changed).
+- Not verified locally: E2E and the RLS integration suite. Both need Docker
+  and local Supabase, which weren't running, so CI on the PR is the check.
 
 **Still owed — owner** (`docs/go-live-runbook.md`): **lawyer sign-off on
 Privacy/Terms** (LAUNCH-blocking); Supabase console steps (first admin user,
@@ -120,6 +134,44 @@ up: deeper staff component tests; a dashboard "recent leads" list.
 - **Draft site copy** in `frontend/src/content/*` needs owner review/approval.
 
 ## Change log
+
+### 2026-12-15 (performance tranche — branch `perf/lighthouse-tranche`)
+Lighthouse ≥90 pass; see `docs/launch-audit.md` §Performance for the
+before/after table.
+- **CLS:**
+  - `RouteFallback` is now `min-h-dvh`. The 50vh spinner left the footer
+    visible and then shoved it down, scoring 0.295 on every page.
+  - Contact details skeleton; footer contact rows reserved while loading.
+- **Prerendering (ADR-014, accepted 2026-12-15):**
+  - `src/entry-server.tsx` + `scripts/prerender.mjs` prerender
+    `PRERENDER_ROUTES` to `dist/<route>.html` with the CSS inlined.
+  - `dist/spa.html` is the fallback shell. `vercel.json` gains `cleanUrls`,
+    and its rewrite now targets `/spa.html`.
+  - A `vite preview` plugin copies that routing.
+  - `AppShell` is shared by the browser and the prerender.
+  - `router.tsx` no longer creates the router, so it is safe in Node.
+- **Hydration:**
+  - Public routes use route-level `lazy`.
+  - `main.tsx` waits for the router, then hydrates in a transition. Paths
+    opened with a query string use `createRoot` and drop the stale
+    prerendered head tags.
+  - Public pages read `isPending` (not `isLoading`) so the server and client
+    first renders match.
+- **Bundle:**
+  - `lib/supabase.ts` → lazy `getSupabase()`; all repositories updated.
+  - `lib/env.ts` validates without Zod.
+  - Entry chunk 85 → 66 KB gz; Supabase no longer modulepreloaded.
+- **Assets:** `kpearl-mark-80.png` (6.7 KB) is now the header mark; the
+  master is 144 KB.
+- **Tooling:** `scripts/lighthouse-audit.mjs` adds an `LH_BASE` remote mode,
+  `/about`, and FCP/LCP/CLS/TBT columns.
+- **Tests:** `src/entry-server.test.tsx` covers every prerendered route
+  rendering in Node, plus `canHydrate`.
+- **Gates:** format, lint, typecheck and build green; 72 tests pass, 18
+  skipped (integration; no local Supabase).
+- **Docs:** ADR-014; `architecture.md` §8; `deployment.md`;
+  `go-live-runbook.md` §3; `project-structure.md`; `ui-guidelines.md`;
+  `CLAUDE.md` §8 asset list; `roadmap.md`; `launch-audit.md`.
 
 ### 2026-09-01 (logo asset kit — decision 25.b)
 Owner delivered a PNG logo asset kit (Claude artifact). Extracted to

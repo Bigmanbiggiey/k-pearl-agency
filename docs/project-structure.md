@@ -46,13 +46,16 @@ k-pearl-agency/
 │   ├── eslint.config.js              ✓  flat config
 │   ├── .prettierrc / .prettierignore ✓
 │   ├── scripts/generate-sitemap.mjs  ✓  build-time sitemap (ADR-011)
+│   ├── scripts/prerender.mjs         ✓  build-time prerender of static routes → dist/*.html + spa.html (ADR-014)
+│   ├── scripts/lighthouse-audit.mjs  ✓  Lighthouse Perf/A11y table (local preview, or LH_BASE=<url>)
 │   ├── public/
 │   │   ├── robots.txt                ✓
-│   │   └── assets/branding/       ✓  25.b asset kit — kpearl-mark, favicon 16/32/180, kpearl-icon-512, lockups; k-pearl-logo.png (original, unused)
+│   │   └── assets/branding/       ✓  25.b asset kit — kpearl-mark (+ 80px header copy), favicon 16/32/180, kpearl-icon-512, lockups; k-pearl-logo.png (original, unused)
 │   └── src/
-│       ├── main.tsx                  ✓  entry; StrictMode; env; fonts; styles
+│       ├── main.tsx                  ✓  entry; StrictMode; env; fonts; styles; hydrate prerendered HTML or createRoot
+│       ├── entry-server.tsx          ✓  build-time prerender entry (Node only; ADR-014)
 │       ├── vite-env.d.ts             ✓  typed import.meta.env
-│       ├── app/                      ✓  App.tsx (+ <Analytics/>), router.tsx (lazy), queryClient.ts
+│       ├── app/                      ✓  App.tsx (browser router), AppShell.tsx (providers shared with the prerender), router.tsx (route table; route-level lazy), prerenderRoutes.ts, queryClient.ts
 │       ├── components/
 │       │   ├── layout/               ✓  Header (+drawer), Footer, PublicLayout, StaffLayout (role nav, RequireStaff), RouteFallback
 │       │   ├── ui/                   ✓  Button/ButtonLink/ButtonAnchor, Card, Badge, Container, Section, PageHeader, Prose
