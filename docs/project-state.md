@@ -146,7 +146,8 @@ before/after table.
   - `src/entry-server.tsx` + `scripts/prerender.mjs` prerender
     `PRERENDER_ROUTES` to `dist/<route>.html` with the CSS inlined.
   - `dist/spa.html` is the fallback shell. `vercel.json` gains `cleanUrls`,
-    and its rewrite now targets `/spa.html`.
+    and its rewrite targets `/spa` (clean URL of `spa.html` — a `/spa.html`
+    destination 404s under `cleanUrls`; fixed 2026-12-17).
   - A `vite preview` plugin copies that routing.
   - `AppShell` is shared by the browser and the prerender.
   - `router.tsx` no longer creates the router, so it is safe in Node.

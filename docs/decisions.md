@@ -349,7 +349,8 @@ the next step if needed. ADR-011 rules out runtime SSR.
   prerendered path opened with a query string get the empty shell `spa.html`
   and render client-side, as before.
 - Vercel serves `<route>.html` through `cleanUrls`, and the catch-all rewrite
-  now targets `/spa.html`. `vite preview` copies this with a small plugin.
+  now targets `/spa` (the clean URL of `spa.html`; a
+  `/spa.html` destination 404s under `cleanUrls` — fixed 2026-12-17). `vite preview` copies this with a small plugin.
 
 ### Consequences
 - The header, hero/page header and static copy paint from HTML. Local
