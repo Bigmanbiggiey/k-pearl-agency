@@ -6,7 +6,7 @@
 >
 > `frontend/vercel.json` carries `cleanUrls` (prerendered pages:
 > `/about` → `about.html`, ADR-014), the SPA rewrite (every other deep link →
-> the empty shell `spa.html`; **not** `index.html`, which is now the
+> the empty shell `spa.html`, addressed as `/spa` because of `cleanUrls`; **not** `index.html`, which is now the
 > prerendered home page), conservative security headers, and immutable
 > caching for hashed assets. The
 > Vercel project's **Root Directory must be `frontend`**.
